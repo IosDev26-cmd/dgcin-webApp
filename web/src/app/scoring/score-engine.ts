@@ -16,16 +16,20 @@ export const demoAssumptions: Evidence = {'Financial':20,'Employee Verification'
 export interface Inputs {posts:number;published:number;restricted:number;badContent:number;overlap:number;cod:number;online:number;rejected:number}
 export const exampleInputs: Inputs = {posts:20,published:16,restricted:4,badContent:3,overlap:2,cod:20,online:30,rejected:5};
 export const emptyInputs: Inputs = {posts:0,published:0,restricted:0,badContent:0,overlap:0,cod:0,online:0,rejected:0};
-export function validate(v: Inputs): string[] {
- const errors:string[]=[];
- if(Object.values(v).some(n=>!Number.isSafeInteger(n)||n<0||n>1000000)) return ['Enter whole numbers from 0 to 1,000,000 in every field.'];
- if(v.published+v.restricted>v.posts) errors.push('Published + restricted posts cannot exceed posts made.');
- if(v.badContent>v.published+v.restricted) errors.push('Bad-content posts must be within published or restricted posts.');
- if(v.overlap>Math.min(v.restricted,v.badContent)) errors.push('Overlap cannot exceed either restricted posts or bad-content posts.');
- if(v.badContent-v.overlap>v.published) errors.push('Bad-content posts outside restrictions cannot exceed published posts.');
- if(v.rejected>v.cod+v.online) errors.push('Rejected orders cannot exceed COD + online orders.');
- return errors;
+export interface ValidationIssue {message:string;fields:(keyof Inputs)[]}
+export function validationIssues(v:Inputs):ValidationIssue[]{
+ const invalid=(Object.keys(emptyInputs) as (keyof Inputs)[]).filter(key=>!Number.isSafeInteger(v[key])||v[key]<0||v[key]>1000000);
+ if(invalid.length)return [{message:'Enter whole numbers from 0 to 1,000,000 in every field.',fields:invalid}];
+ const issues:ValidationIssue[]=[];
+ const add=(message:string,fields:(keyof Inputs)[])=>issues.push({message,fields});
+ if(v.published+v.restricted>v.posts)add('Published + restricted posts cannot exceed posts made.',['published','restricted','posts']);
+ if(v.badContent>v.published+v.restricted)add('Bad-content posts must be within published or restricted posts.',['badContent','published','restricted']);
+ if(v.overlap>Math.min(v.restricted,v.badContent))add('Overlap cannot exceed either restricted posts or bad-content posts.',['overlap','restricted','badContent']);
+ if(v.badContent-v.overlap>v.published)add('Bad-content posts outside restrictions cannot exceed published posts.',['badContent','overlap','published']);
+ if(v.rejected>v.cod+v.online)add('Rejected orders cannot exceed COD + online orders.',['rejected','cod','online']);
+ return issues;
 }
+export function validate(v:Inputs):string[]{return validationIssues(v).map(issue=>issue.message);}
 const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));
 export const round2=(n:number)=>Math.round((n+Number.EPSILON)*100)/100;
 export function band(score:number) {return score<350?'Critical':score<550?'Grow':score<700?'Fair':score<850?'Excellent':'Elite';}

@@ -13,3 +13,12 @@ test('zero activity and no assumptions is neutral, no division by zero',()=>{con
 test('five assumptions are optional and never described as entered evidence',()=>{assert.equal(fromInputs(emptyInputs,true).assumed,5);assert.equal(fromInputs(emptyInputs,true).observed,0);assert.equal(fromInputs(emptyInputs,false).assumed,0);});
 test('invalid counts are rejected rather than silently clamped',()=>{for(const v of [{...emptyInputs,posts:-1},{...emptyInputs,posts:1.5},{...emptyInputs,posts:NaN},{...emptyInputs,cod:Infinity},{...emptyInputs,posts:1,published:2},{...exampleInputs,overlap:4},{...exampleInputs,overlap:0,badContent:20},{...exampleInputs,rejected:51}]){assert.ok(validate(v).length);assert.throws(()=>fromInputs(v));}});
 test('every parameter remains within bounds for mixed profiles',()=>{for(let j=0;j<250;j++){const e=Object.fromEntries(platforms.map((p,i)=>[p,Math.sin(i*73+j*19)*80]));const r=calculate(e);assert.ok(r.score>=100&&r.score<=1000);for(const row of r.rows)assert.ok(row.points>=row.min&&row.points<=row.max);}});
+
+// Errors identify each participating field without marking unrelated counts.
+test('validation identifies invalid fields and relationship participants',async()=>{
+ const {validationIssues}=await import('../src/app/scoring/score-engine.ts');
+ assert.deepEqual(validationIssues({...emptyInputs,cod:-1})[0].fields,['cod']);
+ assert.deepEqual(validationIssues({...emptyInputs,posts:2,published:3})[0].fields,['published','restricted','posts']);
+ assert.deepEqual(validationIssues({...emptyInputs,cod:2,online:1,rejected:4})[0].fields,['rejected','cod','online']);
+ assert.deepEqual(validationIssues({...exampleInputs}),[]);
+});
