@@ -28,7 +28,7 @@ export function validate(v: Inputs): string[] {
 }
 const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));
 export const round2=(n:number)=>Math.round((n+Number.EPSILON)*100)/100;
-export function band(score:number) {return score<350?'Critical':score<550?'Developing':score<700?'Fair':score<850?'Excellent':'Elite';}
+export function band(score:number) {return score<350?'Critical':score<550?'Grow':score<700?'Fair':score<850?'Excellent':'Elite';}
 export function calculate(evidence: Evidence, fraud: readonly Platform[] = []) {
  const rows=parameters.map(p=>{
   const min=p.weight,max=p.weight*10;
