@@ -15,3 +15,5 @@
 .activity-form input.field-invalid{border:2px solid #bf2c2d;background:#fff4f4;box-shadow:0 0 0 1px #bf2c2d20}.activity-form input.field-invalid:focus-visible{outline:3px solid #bf2c2d;outline-offset:3px}
 
 .activity-form label:has(input.field-invalid),.activity-form label:has(input.field-invalid) small,.activity-form .overlap-box:has(input.field-invalid) label,.activity-form .overlap-box:has(input.field-invalid) small,.activity-form .field-error-message{color:#bf2c2d}.activity-form .field-error-message{display:block;font-weight:600;line-height:1.5}.activity-form input.field-invalid{scroll-margin-block:100px}.overlap-box:has(input.field-invalid){flex-wrap:wrap}.overlap-box>.field-error-message{flex-basis:100%}
+
+#calculatedScore{scroll-margin-top:24px}
